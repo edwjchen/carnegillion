@@ -55,7 +55,8 @@
       for (const name of [a.text, ...(a.aliases || [])]) {
         const n = normalize(name);
         if (n === g) return i;
-        const allowed = n.length >= 9 ? 2 : n.length >= 5 ? 1 : 0;
+        // Numbers must be exact: 15-112 and 15-122 are different courses.
+        const allowed = /\d/.test(n) ? 0 : n.length >= 9 ? 2 : n.length >= 5 ? 1 : 0;
         const d = editDistance(g, n);
         if (d > allowed) continue;
         if (d < bestDist) { best = i; bestDist = d; tied = false; }
@@ -124,7 +125,7 @@
     const max = questions.length * 100;
     $('score').textContent = total();
     $('score-max').textContent = max;
-    $('meter-fill').style.width = `${max ? (total() / max) * 100 : 0}%`;
+    $('meter').style.setProperty('--progress', `${max ? (total() / max) * 100 : 0}%`);
   }
 
   function el(tag, text, className) {
@@ -172,7 +173,8 @@
     $('summary').hidden = true;
     $('round').hidden = false;
     $('reveal').hidden = true;
-    $('round-label').textContent = `Question ${i + 1} of ${questions.length}`;
+    const category = questions[i].category ? ` · ${questions[i].category}` : '';
+    $('round-label').textContent = `Question ${i + 1} of ${questions.length}${category}`;
     $('prompt').textContent = questions[i].prompt;
     $('feedback').textContent = '';
     const input = $('answer');
